@@ -8,6 +8,8 @@ import javafx.scene.shape.DrawMode;
 public class Node3D extends Box {
 
     public int x, y, z;
+    public int gCost;
+    public double fCost,hCost;
     private PhongMaterial material;
     private boolean isObstacle, isStart, isGoal, isChecked, isOpen;
     public Node3D(int x, int y, int z, double size) {
@@ -35,6 +37,13 @@ public class Node3D extends Box {
         Color newColor = new Color(color.getRed(), color.getGreen(), color.getBlue(), opacity);
         this.material.setDiffuseColor(newColor);
         checkSpecular();
+    }
+
+    public void setColor(Color color, double opacity,boolean isFilled) {
+        Color newColor = new Color(color.getRed(), color.getGreen(), color.getBlue(), opacity);
+        this.material.setDiffuseColor(newColor);
+        checkSpecular();
+        this.setDrawMode(DrawMode.FILL);
     }
 
     private void checkSpecular() {

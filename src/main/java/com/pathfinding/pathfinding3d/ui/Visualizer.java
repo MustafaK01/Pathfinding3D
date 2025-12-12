@@ -1,6 +1,7 @@
 package com.pathfinding.pathfinding3d.ui;
 
 import com.pathfinding.pathfinding3d.core.Node3D;
+import com.pathfinding.pathfinding3d.service.PathfindingService;
 import javafx.application.Application;
 import javafx.scene.*;
 import javafx.scene.paint.Color;
@@ -10,7 +11,7 @@ import javafx.stage.Stage;
 
 public class Visualizer extends Application {
 
-    private static final int GRID_SIZE = 10;
+    private static final int GRID_SIZE = 5;
     private static final double CUBE_SIZE = 0.5;
     private static final double SPACING = 0.5;
 
@@ -54,6 +55,10 @@ public class Visualizer extends Application {
         primaryStage.setTitle("3D Pathfinding");
         primaryStage.setScene(scene);
         primaryStage.show();
+
+        PathfindingService pathfindingService = new PathfindingService(initializer.getStartAndGoal()[0] ,initializer.getStartAndGoal()[1], grid);
+        pathfindingService.findGoal();
+
     }
 
     public static void main(String[] args) {
