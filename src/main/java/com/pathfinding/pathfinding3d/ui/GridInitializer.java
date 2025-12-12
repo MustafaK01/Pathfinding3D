@@ -43,7 +43,7 @@ public class GridInitializer {
             }
         }
         setStartAndEndNodes(grid);
-        createRandomObstacles(grid);
+//        createRandomObstacles(grid);
         return grid;
     }
 
@@ -98,5 +98,11 @@ public class GridInitializer {
 
     }
 
+    public Node3D[] getStartAndGoal() {
+        return startAndGoal;
+    }
 
+    public int getGridSize() {
+        return gridSize;
+    }
 }
