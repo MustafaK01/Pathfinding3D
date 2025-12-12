@@ -9,13 +9,17 @@ public class Node3D extends Box {
 
     public int x, y, z;
     private PhongMaterial material;
-
+    private boolean isObstacle, isStart, isGoal, isChecked, isOpen;
     public Node3D(int x, int y, int z, double size) {
         super(size, size, size);
         this.x = x;
         this.y = y;
         this.z = z;
-
+        this.isObstacle = false;
+        this.isStart = false;
+        this.isGoal = false;
+        this.isChecked = false;
+        this.isOpen = false;
         this.setDrawMode(DrawMode.LINE);
 
         this.material = new PhongMaterial();
@@ -39,5 +43,45 @@ public class Node3D extends Box {
         } else {
             this.material.setSpecularColor(null);
         }
+    }
+
+    public boolean isObstacle() {
+        return isObstacle;
+    }
+
+    public void setObstacle(boolean obstacle) {
+        isObstacle = obstacle;
+    }
+
+    public boolean isStart() {
+        return isStart;
+    }
+
+    public void setStart(boolean start) {
+        isStart = start;
+    }
+
+    public boolean isGoal() {
+        return isGoal;
+    }
+
+    public void setGoal(boolean goal) {
+        isGoal = goal;
+    }
+
+    public boolean isChecked() {
+        return isChecked;
+    }
+
+    public void setChecked(boolean checked) {
+        isChecked = checked;
+    }
+
+    public boolean isOpen() {
+        return isOpen;
+    }
+
+    public void setOpen(boolean open) {
+        isOpen = open;
     }
 }
