@@ -88,7 +88,6 @@ public class PathfindingService {
                 }
             }
         }
-        System.out.println("Couldn't find a path");
     }
 
     public void drawPath(Node3D node) {
