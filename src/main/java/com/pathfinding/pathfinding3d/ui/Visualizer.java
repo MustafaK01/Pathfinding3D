@@ -11,7 +11,7 @@ import javafx.stage.Stage;
 
 public class Visualizer extends Application {
 
-    private static final int GRID_SIZE = 5;
+    private static final int GRID_SIZE = 25;
     private static final double CUBE_SIZE = 0.5;
     private static final double SPACING = 0.5;
 

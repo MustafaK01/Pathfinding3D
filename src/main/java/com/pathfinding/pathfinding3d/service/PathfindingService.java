@@ -1,13 +1,9 @@
 package com.pathfinding.pathfinding3d.service;
 
 import com.pathfinding.pathfinding3d.core.Node3D;
-import javafx.scene.Node;
 import javafx.scene.paint.Color;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.PriorityQueue;
+import java.util.*;
 
 public class PathfindingService {
 
@@ -33,19 +29,11 @@ public class PathfindingService {
         this.grid = grid;
     }
 
-    private Node3D getCostEuclidean(Node3D node){
-        if(node==null) return null;
-        int xDistance = Math.abs(node.x - startNode.x);
-        int yDistance = Math.abs(node.y - startNode.y);
-        int zDistance = Math.abs(node.z - startNode.z);
-        node.gCost = xDistance + yDistance + zDistance;
-
-        xDistance = Math.abs(node.x - goalNode.x);
-        yDistance = Math.abs(node.y - goalNode.y);
-        zDistance = Math.abs(node.z - goalNode.z);
-        node.hCost = Math.sqrt(xDistance * xDistance + yDistance * yDistance + zDistance * zDistance);
-        node.fCost  = node.gCost + node.hCost;
-        return node;
+    private double getCostManhattan(Node3D a, Node3D b) {
+        double dx = Math.abs(a.x - b.x);
+        double dy = Math.abs(a.y - b.y);
+        double dz = Math.abs(a.z - b.z);
+        return  (dx + dy + dz);
     }
 
     private List<Node3D> getNeighbors(){
@@ -53,17 +41,20 @@ public class PathfindingService {
         int currentNodeX = currentNode.x;
         int currentNodeY = currentNode.y;
         int currentNodeZ = currentNode.z;
-        if(currentNodeX-1>=0) res.add(grid[currentNodeX-1][currentNodeY][currentNodeZ]);
-        if(currentNodeY-1>=0) res.add(grid[currentNodeX][currentNodeY-1][currentNodeZ]);
-        if(currentNodeZ-1>=0) res.add(grid[currentNodeX][currentNodeY][currentNodeZ-1]);
-        if(currentNodeX+1<gridSize) res.add(grid[currentNodeX+1][currentNodeY][currentNodeZ]);
-        if(currentNodeY+1<gridSize) res.add(grid[currentNodeX][currentNodeY+1][currentNodeZ]);
-        if(currentNodeZ+1<gridSize) res.add(grid[currentNodeX][currentNodeY][currentNodeZ+1]);
+        if(currentNodeX-1>=0 && !grid[currentNodeX-1][currentNodeY][currentNodeZ].isObstacle()) res.add(grid[currentNodeX-1][currentNodeY][currentNodeZ]);
+        if(currentNodeY-1>=0 && !grid[currentNodeX][currentNodeY-1][currentNodeZ].isObstacle()) res.add(grid[currentNodeX][currentNodeY-1][currentNodeZ]);
+        if(currentNodeZ-1>=0 && !grid[currentNodeX][currentNodeY][currentNodeZ-1].isObstacle()) res.add(grid[currentNodeX][currentNodeY][currentNodeZ-1]);
+        if(currentNodeX+1<gridSize && !grid[currentNodeX+1][currentNodeY][currentNodeZ].isObstacle()) res.add(grid[currentNodeX+1][currentNodeY][currentNodeZ]);
+        if(currentNodeY+1<gridSize && !grid[currentNodeX][currentNodeY+1][currentNodeZ].isObstacle()) res.add(grid[currentNodeX][currentNodeY+1][currentNodeZ]);
+        if(currentNodeZ+1<gridSize && !grid[currentNodeX][currentNodeY][currentNodeZ+1].isObstacle()) res.add(grid[currentNodeX][currentNodeY][currentNodeZ+1]);
         return res;
     }
 
     public void findGoal(){
-        if(startNode == null) return;
+        if(startNode == null || goalNode == null) return;
+        startNode.gCost = 0;
+        startNode.hCost = getCostManhattan(startNode, goalNode);
+        startNode.fCost = startNode.gCost + startNode.hCost;
         while(!openQueue.isEmpty()){
             currentNode = openQueue.poll();
             int currentNodeX = currentNode.x;
@@ -72,17 +63,44 @@ public class PathfindingService {
             if(currentNodeX == goalNode.x && currentNodeY == goalNode.y  && currentNodeZ == goalNode.z){
                 System.out.println("Reached\n");
                 System.out.println(currentNodeX +" "+ currentNodeY + " "+ currentNodeZ);
+                drawPath(currentNode);
                 break;
             }
-            if(!currentNode.isGoal() && !currentNode.isObstacle() && !currentNode.isStart()){
+            if(!currentNode.isStart()){
                 currentNode.setColor(Color.GREEN,1,true);
             }
             closedSet.add(currentNode);
-            for (Node3D node : getNeighbors()){
-                node = getCostEuclidean(node);
-                if(!closedSet.contains(node)) openQueue.add(node);
+            for (Node3D neighborNode : getNeighbors()){
+                if(closedSet.contains(neighborNode)) continue;
+                double newPathCost = currentNode.gCost + 1;
+                if (newPathCost < neighborNode.gCost) {
+                    neighborNode.gCost = newPathCost;
+                    neighborNode.hCost = getCostManhattan(neighborNode, goalNode);
+                    neighborNode.fCost = neighborNode.gCost + neighborNode.hCost;
+                    neighborNode.setParentNode(currentNode);
+                    if (!neighborNode.isOpen()) {
+                        openQueue.add(neighborNode);
+                        neighborNode.setOpen(true);
+                    } else {
+                        openQueue.remove(neighborNode);
+                        openQueue.add(neighborNode);
+                    }
+                }
             }
         }
+        System.out.println("Couldn't find a path");
     }
+
+    public void drawPath(Node3D node) {
+        if (node == null) return;
+        Node3D current = node;
+        while (current != null) {
+            if(!current.isStart() && !current.isGoal()){
+                current.setColor(Color.BLUE, 1, true);
+            }
+            current = current.getParentNode();
+        }
+    }
+
 
 }

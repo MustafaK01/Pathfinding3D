@@ -8,10 +8,11 @@ import javafx.scene.shape.DrawMode;
 public class Node3D extends Box {
 
     public int x, y, z;
-    public int gCost;
-    public double fCost,hCost;
+    public double fCost,hCost,gCost;
     private PhongMaterial material;
     private boolean isObstacle, isStart, isGoal, isChecked, isOpen;
+    private Node3D parentNode;
+
     public Node3D(int x, int y, int z, double size) {
         super(size, size, size);
         this.x = x;
@@ -23,6 +24,7 @@ public class Node3D extends Box {
         this.isChecked = false;
         this.isOpen = false;
         this.setDrawMode(DrawMode.LINE);
+        this.gCost = Double.MAX_VALUE;
 
         this.material = new PhongMaterial();
         this.setMaterial(this.material);
@@ -92,5 +94,13 @@ public class Node3D extends Box {
 
     public void setOpen(boolean open) {
         isOpen = open;
+    }
+
+    public Node3D getParentNode() {
+        return parentNode;
+    }
+
+    public void setParentNode(Node3D parent) {
+        this.parentNode = parent;
     }
 }

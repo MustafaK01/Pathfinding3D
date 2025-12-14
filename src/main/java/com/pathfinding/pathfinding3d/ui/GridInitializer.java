@@ -4,7 +4,6 @@ import com.pathfinding.pathfinding3d.core.Node3D;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.DrawMode;
 
-import java.util.Arrays;
 import java.util.Random;
 
 public class GridInitializer {
@@ -43,7 +42,7 @@ public class GridInitializer {
             }
         }
         setStartAndEndNodes(grid);
-//        createRandomObstacles(grid);
+        createRandomObstacles(grid);
         return grid;
     }
 
@@ -74,9 +73,8 @@ public class GridInitializer {
         startAndGoal[1] = goalNode;
     }
 
-    public Node3D[] createRandomObstacles(Node3D[][][] grid){
+    public void createRandomObstacles(Node3D[][][] grid){
         int len = (int) (Math.pow(grid.length,3)/2);
-        Node3D[] node3DArr = new Node3D[len];
         for (int i = 0; i < len; i++) {
             int x1 = rnd.nextInt(gridSize);
             int y1 = rnd.nextInt(gridSize);
@@ -88,14 +86,12 @@ public class GridInitializer {
                 z1 = rnd.nextInt(gridSize);
             }
             Node3D obstacleNode = grid[x1][y1][z1];
+            if(obstacleNode.isObstacle() || obstacleNode.isStart() || obstacleNode.isGoal()) continue;
             obstacleNode.setDrawMode(DrawMode.FILL);
             obstacleNode.setColor(Color.BLACK);
             obstacleNode.setOpen(false);//!(open && checked)
-            node3DArr[i] = obstacleNode;
+            obstacleNode.setObstacle(true);
         }
-        System.out.println(Arrays.toString(node3DArr));
-        return node3DArr;
-
     }
 
     public Node3D[] getStartAndGoal() {
