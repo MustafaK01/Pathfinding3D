@@ -2,6 +2,7 @@ module com.pathfinding.pathfinding3d {
     requires javafx.controls;
     requires javafx.fxml;
     requires javafx.graphics;
+    requires java.desktop;
 
 
     opens com.pathfinding.pathfinding3d to javafx.fxml;

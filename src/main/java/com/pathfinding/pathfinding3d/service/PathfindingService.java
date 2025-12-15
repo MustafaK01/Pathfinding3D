@@ -3,10 +3,13 @@ package com.pathfinding.pathfinding3d.service;
 import com.pathfinding.pathfinding3d.core.Node3D;
 import javafx.scene.paint.Color;
 
+import javax.swing.Timer;
 import java.util.*;
 
 public class PathfindingService {
 
+    private boolean isSearchRunning = true;
+    private Timer timer;
     private Node3D startNode,goalNode,currentNode;
     PriorityQueue<Node3D> openQueue = new PriorityQueue<>(
             (a, b) -> {
@@ -55,36 +58,46 @@ public class PathfindingService {
         startNode.gCost = 0;
         startNode.hCost = getCostManhattan(startNode, goalNode);
         startNode.fCost = startNode.gCost + startNode.hCost;
-        while(!openQueue.isEmpty()){
-            currentNode = openQueue.poll();
-            int currentNodeX = currentNode.x;
-            int currentNodeY = currentNode.y;
-            int currentNodeZ = currentNode.z;
-            if(currentNodeX == goalNode.x && currentNodeY == goalNode.y  && currentNodeZ == goalNode.z){
-                System.out.println("Reached\n");
-                System.out.println(currentNodeX +" "+ currentNodeY + " "+ currentNodeZ);
-                drawPath(currentNode);
-                break;
-            }
-            if(!currentNode.isStart()){
-                currentNode.setColor(Color.GREEN,1,true);
-            }
-            closedSet.add(currentNode);
-            for (Node3D neighborNode : getNeighbors()){
-                if(closedSet.contains(neighborNode)) continue;
-                double newPathCost = currentNode.gCost + 1;
-                if (newPathCost < neighborNode.gCost) {
-                    neighborNode.gCost = newPathCost;
-                    neighborNode.hCost = getCostManhattan(neighborNode, goalNode);
-                    neighborNode.fCost = neighborNode.gCost + neighborNode.hCost;
-                    neighborNode.setParentNode(currentNode);
-                    if (!neighborNode.isOpen()) {
-                        openQueue.add(neighborNode);
-                        neighborNode.setOpen(true);
-                    } else {
-                        openQueue.remove(neighborNode);
-                        openQueue.add(neighborNode);
-                    }
+
+        if (timer != null && timer.isRunning()) timer.stop();
+        timer = new javax.swing.Timer(50, e -> findNeighbors());
+        timer.start();
+    }
+
+    public void findNeighbors(){
+        if(openQueue.isEmpty() || !isSearchRunning) {
+            if(timer != null) timer.stop();
+            return;
+        }
+        currentNode = openQueue.poll();
+        int currentNodeX = currentNode.x;
+        int currentNodeY = currentNode.y;
+        int currentNodeZ = currentNode.z;
+        if(currentNodeX == goalNode.x && currentNodeY == goalNode.y  && currentNodeZ == goalNode.z){
+            System.out.println("Reached\n");
+            System.out.println(currentNodeX +" "+ currentNodeY + " "+ currentNodeZ);
+            drawPath(currentNode);
+            isSearchRunning = false;
+            return;
+        }
+        if(!currentNode.isStart()){
+            currentNode.setColor(Color.GREEN,1,true);
+        }
+        closedSet.add(currentNode);
+        for (Node3D neighborNode : getNeighbors()){
+            if(closedSet.contains(neighborNode)) continue;
+            double newPathCost = currentNode.gCost + 1;
+            if (newPathCost < neighborNode.gCost) {
+                neighborNode.gCost = newPathCost;
+                neighborNode.hCost = getCostManhattan(neighborNode, goalNode);
+                neighborNode.fCost = neighborNode.gCost + neighborNode.hCost;
+                neighborNode.setParentNode(currentNode);
+                if (!neighborNode.isOpen()) {
+                    openQueue.add(neighborNode);
+                    neighborNode.setOpen(true);
+                } else {
+                    openQueue.remove(neighborNode);
+                    openQueue.add(neighborNode);
                 }
             }
         }
