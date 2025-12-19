@@ -21,7 +21,7 @@ public class GridInitializer {
         this.spacing = spacing;
     }
 
-    public Node3D[][][] createAndInitializeGrid() {
+    public Node3D[][][] createGrid() {
         Node3D[][][] grid = new Node3D[gridSize][gridSize][gridSize];
         double totalEffectiveSize = gridSize * (cubeSize + spacing);
         double offset = totalEffectiveSize / 2.0 - (cubeSize / 2.0);
@@ -36,66 +36,35 @@ public class GridInitializer {
                     node.setTranslateZ(z * (cubeSize + spacing) - offset);
 
                     node.setColor(Color.rgb(180, 220, 255));
+                    node.setObstacle(false);
+                    node.setStart(false);
+                    node.setGoal(false);
 
                     grid[x][y][z] = node;
                 }
             }
         }
-        setStartAndEndNodes(grid);
+
         createRandomObstacles(grid);
         return grid;
     }
 
-    private void setStartAndEndNodes(Node3D[][][] grid) {
-        // red start
-        int x1 = 0;//rnd.nextInt(gridSize);
-        int y1 = 1;//rnd.nextInt(gridSize);
-        int z1 = 2;//rnd.nextInt(gridSize);
+    private void createRandomObstacles(Node3D[][][] grid) {
+        int obstacleCount = (gridSize * gridSize * gridSize) / 2;
 
-        Node3D startNode = grid[x1][y1][z1];
-        startNode.setDrawMode(DrawMode.FILL);
-        startNode.setColor(Color.RED);
-        startNode.setStart(true);
-        startNode.setChecked(true);
-        // yellow goal
-        int x2 = grid.length-1;//rnd.nextInt(gridSize);
-        int y2 = grid.length-2;//rnd.nextInt(gridSize);
-        int z2 = grid.length-3;//rnd.nextInt(gridSize);
+        for (int i = 0; i < obstacleCount; i++) {
+            int x = rnd.nextInt(gridSize);
+            int y = rnd.nextInt(gridSize);
+            int z = rnd.nextInt(gridSize);
 
-        if(x1 == x2 && y1 == y2 && z1 == z2) x2 = (x2 + 1) % gridSize;
+            Node3D node = grid[x][y][z];
 
-        Node3D goalNode = grid[x2][y2][z2];
-        goalNode.setDrawMode(DrawMode.FILL);
-        goalNode.setColor(Color.YELLOW);
-        goalNode.setGoal(true);
-        goalNode.setChecked(true);
-        startAndGoal[0] = startNode;
-        startAndGoal[1] = goalNode;
-    }
+            if (node.isObstacle()) continue;
 
-    public void createRandomObstacles(Node3D[][][] grid){
-        int len = (int) (Math.pow(grid.length,3)/2);
-        for (int i = 0; i < len; i++) {
-            int x1 = rnd.nextInt(gridSize);
-            int y1 = rnd.nextInt(gridSize);
-            int z1 = rnd.nextInt(gridSize);
-            while ((x1 == startAndGoal[0].x && y1 == startAndGoal[0].y && z1 == startAndGoal[0].z)
-                    || (x1 == startAndGoal[1].x && y1 == startAndGoal[1].y && z1 == startAndGoal[1].z)) {
-                x1 = rnd.nextInt(gridSize);
-                y1 = rnd.nextInt(gridSize);
-                z1 = rnd.nextInt(gridSize);
-            }
-            Node3D obstacleNode = grid[x1][y1][z1];
-            if(obstacleNode.isObstacle() || obstacleNode.isStart() || obstacleNode.isGoal()) continue;
-            obstacleNode.setDrawMode(DrawMode.FILL);
-            obstacleNode.setColor(Color.BLACK);
-            obstacleNode.setOpen(false);//!(open && checked)
-            obstacleNode.setObstacle(true);
+            node.setDrawMode(DrawMode.FILL);
+            node.setColor(Color.BLACK);
+            node.setObstacle(true);
         }
-    }
-
-    public Node3D[] getStartAndGoal() {
-        return startAndGoal;
     }
 
     public int getGridSize() {
