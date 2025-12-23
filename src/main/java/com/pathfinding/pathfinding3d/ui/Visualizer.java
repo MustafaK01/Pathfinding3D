@@ -37,11 +37,13 @@ public class Visualizer extends Application {
     private ComboBox<Mode> modeSelector;
     private Mode currentMode = Mode.STATIC;
     private PathfindingService pathfindingService;
+    private GridInitializer initializer;
+
 
     @Override
     public void start(Stage primaryStage) {
         Group voxelGroup = new Group();
-        GridInitializer initializer = new GridInitializer(GRID_SIZE, CUBE_SIZE, SPACING);
+        initializer = new GridInitializer(GRID_SIZE, CUBE_SIZE, SPACING);
 
         // create grid
         grid = initializer.createGrid();
@@ -125,11 +127,17 @@ public class Visualizer extends Application {
                         node.setDrawMode(DrawMode.FILL);
                         node.setColor(Color.BLACK);
                     } else {
+                        node.setTerrain(null);
                         node.setDrawMode(DrawMode.LINE);
                         node.setColor(Color.rgb(180, 220, 255));
                     }
                 }
             }
+        }
+
+        initializer.resetTerrain(grid,currentMode);
+        if (currentMode == Mode.MUDDY) {
+            initializer.createTerrain(grid);
         }
 
         List<Node3D> starts;
