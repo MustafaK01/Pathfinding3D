@@ -12,6 +12,7 @@ public class Node3D extends Box {
     private PhongMaterial material;
     private boolean isObstacle, isStart, isGoal, isChecked, isOpen;
     private Node3D parentNode;
+    private Terrain terrain;
 
     public Node3D(int x, int y, int z, double size) {
         super(size, size, size);
@@ -102,5 +103,13 @@ public class Node3D extends Box {
 
     public void setParentNode(Node3D parent) {
         this.parentNode = parent;
+    }
+
+    public Terrain getTerrain() {
+        return terrain;
+    }
+
+    public void setTerrain(Terrain terrain) {
+        this.terrain = terrain;
     }
 }

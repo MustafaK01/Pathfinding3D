@@ -50,7 +50,7 @@ public class StandardAStarAlgorithm implements PathfindingAlgorithm{
         if (timer != null && timer.isRunning()) timer.stop();
     }
 
-    public void findGoal(){
+    protected void findGoal(){
         if(startNode == null || goalNode == null) return;
         startNode.gCost = 0;
         startNode.hCost = getCostManhattan(startNode, goalNode);
@@ -61,7 +61,7 @@ public class StandardAStarAlgorithm implements PathfindingAlgorithm{
         timer.start();
     }
 
-    public void findNeighbors(){
+    protected void findNeighbors(){
         if(openQueue.isEmpty() || !isSearchRunning) {
             if(timer != null) timer.stop();
             return;
@@ -83,7 +83,7 @@ public class StandardAStarAlgorithm implements PathfindingAlgorithm{
         closedSet.add(currentNode);
         for (Node3D neighborNode : getNeighbors()){
             if(closedSet.contains(neighborNode)) continue;
-            double newPathCost = currentNode.gCost + 1;
+            double newPathCost = this.getStepCost(currentNode,neighborNode);
             if (newPathCost < neighborNode.gCost) {
                 neighborNode.gCost = newPathCost;
                 neighborNode.hCost = getCostManhattan(neighborNode, goalNode);
@@ -112,7 +112,7 @@ public class StandardAStarAlgorithm implements PathfindingAlgorithm{
     }
 
 
-    private double getCostManhattan(Node3D a, Node3D b) {
+    protected double getCostManhattan(Node3D a, Node3D b) {
         double dx = Math.abs(a.x - b.x);
         double dy = Math.abs(a.y - b.y);
         double dz = Math.abs(a.z - b.z);
@@ -132,4 +132,9 @@ public class StandardAStarAlgorithm implements PathfindingAlgorithm{
         if(currentNodeZ+1<gridSize && !grid[currentNodeX][currentNodeY][currentNodeZ+1].isObstacle()) res.add(grid[currentNodeX][currentNodeY][currentNodeZ+1]);
         return res;
     }
+
+    protected double getStepCost(Node3D curr, Node3D neighbor){
+        return 1;
+    }
+
 }

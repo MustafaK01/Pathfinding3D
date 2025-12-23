@@ -1,6 +1,9 @@
 package com.pathfinding.pathfinding3d.ui;
 
 import com.pathfinding.pathfinding3d.core.Node3D;
+import com.pathfinding.pathfinding3d.core.Terrain;
+import com.pathfinding.pathfinding3d.core.TerrainLib;
+import com.pathfinding.pathfinding3d.enums.Mode;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.DrawMode;
 
@@ -46,6 +49,7 @@ public class GridInitializer {
         }
 
         createRandomObstacles(grid);
+        createDefaultTerrain(grid);
         return grid;
     }
 
@@ -65,6 +69,45 @@ public class GridInitializer {
             node.setColor(Color.BLACK);
             node.setObstacle(true);
         }
+    }
+
+    public void createTerrain(Node3D[][][] grid) {
+        for (int x = 0; x < gridSize; x++) {
+            for (int y = 0; y < gridSize; y++) {
+                for (int z = 0; z < gridSize; z++) {
+                    Node3D node = grid[x][y][z];
+                    if (node.isObstacle()) continue;
+                    Terrain terrain = pickRandomTerrain();
+                    node.setTerrain(terrain);
+                    node.setColor(terrain.getColor());
+                    node.setDrawMode(terrain.getDrawMode());
+                }
+            }
+        }
+    }
+
+    public void createDefaultTerrain(Node3D[][][] grid) {
+        for (int x = 0; x < gridSize; x++) {
+            for (int y = 0; y < gridSize; y++) {
+                for (int z = 0; z < gridSize; z++) {
+                    Node3D node = grid[x][y][z];
+                    if (node.isObstacle()) continue;
+                    Terrain terrain = TerrainLib.NORMAL;
+                    node.setTerrain(terrain);
+                    node.setColor(terrain.getColor());
+                    node.setDrawMode(terrain.getDrawMode());
+                }
+            }
+        }
+    }
+
+    public void resetTerrain(Node3D[][][] grid, Mode mode) {
+        createDefaultTerrain(grid);
+        if (mode.equals(Mode.MUDDY)) createTerrain(grid);
+    }
+
+    private Terrain pickRandomTerrain() {
+        return TerrainLib.random(rnd);
     }
 
     public int getGridSize() {

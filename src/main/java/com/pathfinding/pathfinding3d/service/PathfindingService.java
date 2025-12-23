@@ -31,7 +31,7 @@ public class PathfindingService {
             }
 
             case MUDDY -> {
-                //algorithm =
+                algorithm = new TerrainAStarAlgorithm();
             }
 
             case MULTI_START -> {
