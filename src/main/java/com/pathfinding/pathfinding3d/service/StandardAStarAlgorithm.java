@@ -67,13 +67,10 @@ public class StandardAStarAlgorithm implements PathfindingAlgorithm{
             return;
         }
         currentNode = openQueue.poll();
-        int currentNodeX = currentNode.x;
-        int currentNodeY = currentNode.y;
-        int currentNodeZ = currentNode.z;
-        if(currentNodeX == goalNode.x && currentNodeY == goalNode.y  && currentNodeZ == goalNode.z){
+        if (currentNode.isGoal()) {
+            onGoalReached(currentNode);
             System.out.println("Reached\n");
-            System.out.println(currentNodeX +" "+ currentNodeY + " "+ currentNodeZ);
-            drawPath(currentNode);
+            System.out.println(currentNode.x +" "+ currentNode.y + " "+ currentNode.z);
             isSearchRunning = false;
             return;
         }
@@ -83,7 +80,7 @@ public class StandardAStarAlgorithm implements PathfindingAlgorithm{
         closedSet.add(currentNode);
         for (Node3D neighborNode : getNeighbors()){
             if(closedSet.contains(neighborNode)) continue;
-            double newPathCost = this.getStepCost(currentNode,neighborNode);
+            double newPathCost = currentNode.gCost + getStepCost(currentNode,neighborNode);
             if (newPathCost < neighborNode.gCost) {
                 neighborNode.gCost = newPathCost;
                 neighborNode.hCost = getCostManhattan(neighborNode, goalNode);
@@ -135,6 +132,10 @@ public class StandardAStarAlgorithm implements PathfindingAlgorithm{
 
     protected double getStepCost(Node3D curr, Node3D neighbor){
         return 1;
+    }
+
+    protected void onGoalReached(Node3D goalNode) {
+        drawPath(goalNode);
     }
 
 }
