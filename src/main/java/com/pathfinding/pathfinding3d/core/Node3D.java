@@ -25,8 +25,9 @@ public class Node3D extends Box {
         this.isChecked = false;
         this.isOpen = false;
         this.setDrawMode(DrawMode.LINE);
-        this.gCost = Double.MAX_VALUE;
-
+        this.gCost = Double.POSITIVE_INFINITY;
+        this.fCost = Double.POSITIVE_INFINITY;
+        this.hCost = 0;
         this.material = new PhongMaterial();
         this.setMaterial(this.material);
     }

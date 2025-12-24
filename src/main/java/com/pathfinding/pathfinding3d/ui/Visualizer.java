@@ -119,7 +119,7 @@ public class Visualizer extends Application {
                     node.setParentNode(null);
                     node.gCost = Double.POSITIVE_INFINITY;
                     node.hCost = 0;
-                    node.fCost = 0;
+                    node.fCost = Double.POSITIVE_INFINITY;
                     node.setOpen(false);
                     node.setStart(false);
                     node.setGoal(false);

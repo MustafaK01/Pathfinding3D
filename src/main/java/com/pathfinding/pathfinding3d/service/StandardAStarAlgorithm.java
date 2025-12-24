@@ -35,7 +35,6 @@ public class StandardAStarAlgorithm implements PathfindingAlgorithm{
         this.openQueue.clear();
         this.closedSet.clear();
 
-        this.openQueue.add(startNode);
     }
 
     @Override
@@ -52,10 +51,12 @@ public class StandardAStarAlgorithm implements PathfindingAlgorithm{
 
     protected void findGoal(){
         if(startNode == null || goalNode == null) return;
+        isSearchRunning = true;
         startNode.gCost = 0;
         startNode.hCost = getCostManhattan(startNode, goalNode);
-        startNode.fCost = startNode.gCost + startNode.hCost;
-
+        startNode.fCost = computeFCost(startNode.gCost, startNode.hCost);
+        startNode.setOpen(true);
+        openQueue.add(startNode);
         if (timer != null && timer.isRunning()) timer.stop();
         timer = new Timer(50, e -> findNeighbors());
         timer.start();
@@ -67,6 +68,7 @@ public class StandardAStarAlgorithm implements PathfindingAlgorithm{
             return;
         }
         currentNode = openQueue.poll();
+        currentNode.setOpen(false);
         if (currentNode.isGoal()) {
             onGoalReached(currentNode);
             System.out.println("Reached\n");
@@ -84,7 +86,7 @@ public class StandardAStarAlgorithm implements PathfindingAlgorithm{
             if (newPathCost < neighborNode.gCost) {
                 neighborNode.gCost = newPathCost;
                 neighborNode.hCost = getCostManhattan(neighborNode, goalNode);
-                neighborNode.fCost = neighborNode.gCost + neighborNode.hCost;
+                neighborNode.fCost = computeFCost(neighborNode.gCost, neighborNode.hCost);
                 neighborNode.setParentNode(currentNode);
                 if (!neighborNode.isOpen()) {
                     openQueue.add(neighborNode);
@@ -136,6 +138,10 @@ public class StandardAStarAlgorithm implements PathfindingAlgorithm{
 
     protected void onGoalReached(Node3D goalNode) {
         drawPath(goalNode);
+    }
+
+    protected double computeFCost(double g, double h) {
+        return g + h;
     }
 
 }

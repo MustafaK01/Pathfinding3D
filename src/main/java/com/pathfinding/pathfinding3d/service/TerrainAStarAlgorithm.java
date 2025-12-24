@@ -6,6 +6,21 @@ import com.pathfinding.pathfinding3d.core.TerrainLib;
 
 public class TerrainAStarAlgorithm extends StandardAStarAlgorithm{
 
+    private final double W;
+
+    public TerrainAStarAlgorithm() {
+        this(1.8);
+    }
+
+    public TerrainAStarAlgorithm(double W) {
+        this.W = W;
+    }
+
+    @Override
+    protected double computeFCost(double g, double h) {
+        return g + W * h;
+    }
+
     @Override
     protected double getStepCost(Node3D from, Node3D neighbor) {
         Terrain terrain = neighbor.getTerrain();
