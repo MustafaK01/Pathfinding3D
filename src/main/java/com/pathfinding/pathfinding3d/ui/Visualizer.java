@@ -2,7 +2,9 @@ package com.pathfinding.pathfinding3d.ui;
 
 import com.pathfinding.pathfinding3d.core.Node3D;
 import com.pathfinding.pathfinding3d.core.StartGoalInitializer;
+import com.pathfinding.pathfinding3d.core.Terrain;
 import com.pathfinding.pathfinding3d.enums.Mode;
+import com.pathfinding.pathfinding3d.runtime.dto.UiUpdate;
 import com.pathfinding.pathfinding3d.service.PathfindingService;
 import javafx.application.Application;
 import javafx.geometry.Pos;
@@ -10,15 +12,22 @@ import javafx.scene.*;
 import javafx.scene.control.ComboBox;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.DrawMode;
 import javafx.scene.transform.Rotate;
 import javafx.scene.transform.Translate;
 import javafx.stage.Stage;
 import javafx.geometry.Insets;
-import java.awt.*;
 import javafx.scene.control.Button;
+import java.util.ArrayList;
 import java.util.List;
+import com.pathfinding.pathfinding3d.runtime.model.GridAgent;
+
+import javafx.scene.shape.Rectangle;
+import javafx.scene.text.Text;
+
+import java.util.Map;
 public class Visualizer extends Application {
 
     private static final int GRID_SIZE = 25;
@@ -39,6 +48,12 @@ public class Visualizer extends Application {
     private PathfindingService pathfindingService;
     private GridInitializer initializer;
 
+    private VBox rightBottomPanel;
+    private Text scoreboardText;
+    private VBox legendIntersection;
+    private VBox legendOverlap;
+    private List<Node3D> currentStarts = new ArrayList<>();
+    private List<Node3D> currentGoals  = new ArrayList<>();
 
     @Override
     public void start(Stage primaryStage) {
@@ -97,19 +112,65 @@ public class Visualizer extends Application {
             pathfindingService.setMode(newMode);
         });
 
-        startButton.setOnAction(e -> pathfindingService.start());
+        //pathfinding service mode selection ?
+        startButton.setOnAction(e -> {
+            if (currentMode == Mode.MULTI_START) {
+                if (currentStarts == null || currentStarts.isEmpty() || currentGoals == null || currentGoals.isEmpty()) return;
+                Node3D goal = currentGoals.get(0);
+                pathfindingService.startMultiStartTraffic(currentStarts, goal, upd -> {
+                    repaintTraffic(upd);
+                    updateScoreboard(upd);
+                });
+                return;
+            }
+            pathfindingService.start();
+        });
 
         resetButton.setOnAction(e -> resetGridAndStartGoal(placer));
 
         BorderPane root = new BorderPane();
         root.setTop(controlPanel);
         root.setCenter(subScene);
-        Scene scene = new Scene(root, 1200, 900);
+
+        rightBottomPanel = new VBox(10);
+        rightBottomPanel.setPadding(new Insets(10));
+        rightBottomPanel.setAlignment(Pos.BOTTOM_RIGHT);
+        rightBottomPanel.setMaxWidth(320);
+        rightBottomPanel.setStyle("-fx-background-color: rgba(0,0,0,0.45); -fx-background-radius: 10;");
+
+        scoreboardText = new Text("Scoreboard:\n(press Start in MULTI_START)");
+        scoreboardText.setFill(Color.WHITE);
+        legendIntersection = new VBox(4);
+        legendOverlap = new VBox(4);
+        Text t1 = new Text("Intersection heat (visited)");
+        t1.setFill(Color.WHITE);
+        legendIntersection.getChildren().addAll(
+                t1,
+                legendRow("1", ColorRules.INTERSECTION[0]),
+                legendRow("2", ColorRules.INTERSECTION[1]),
+                legendRow("3", ColorRules.INTERSECTION[2]),
+                legendRow("4", ColorRules.INTERSECTION[3]),
+                legendRow("5+", ColorRules.INTERSECTION[4])
+        );
+        Text t2 = new Text("Overlap (common planned)");
+        t2.setFill(Color.WHITE);
+        legendOverlap.getChildren().addAll(
+                t2,
+                legendRow("2", ColorRules.OVERLAP[0]),
+                legendRow("3", ColorRules.OVERLAP[1]),
+                legendRow("4", ColorRules.OVERLAP[2]),
+                legendRow("5+", ColorRules.OVERLAP[3])
+        );
+        rightBottomPanel.getChildren().addAll(scoreboardText, legendIntersection, legendOverlap);
+        BorderPane.setAlignment(rightBottomPanel, Pos.BOTTOM_RIGHT);
+        root.setRight(rightBottomPanel);
+        Scene scene = new Scene(root, 1920, 1080);
         primaryStage.setTitle("3D Pathfinding");
         primaryStage.setScene(scene);
         primaryStage.show();
     }
 
+    //move this method
     private void resetGridAndStartGoal(StartGoalInitializer placer) {
         pathfindingService.stopCurrentAlgorithm();
         for (int x = 0; x < GRID_SIZE; x++) {
@@ -164,10 +225,79 @@ public class Visualizer extends Application {
             default -> throw new IllegalStateException("Unhandled mode: " + currentMode);
         }
 
+        currentStarts = starts;
+        currentGoals  = goals;
         //update
         pathfindingService.updateStartAndGoal(starts.get(0), goals.get(0));
     }
 
+    //move these methods
+    private HBox legendRow(String label, Color color) {
+        Rectangle rect = new Rectangle(14, 14, color);
+        Text t = new Text(label);
+        t.setFill(Color.WHITE);
+        HBox row = new HBox(8, rect, t);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    private void repaintTraffic(UiUpdate uiUpdate) {
+        for (Node3D n : uiUpdate.dirtyNodes) {
+            if (n == null || n.isObstacle()) continue;
+            if (n.isStart()) {
+                n.setColor(Color.RED, 1, true);
+                continue;
+            }
+            if (n.isGoal()) {
+                n.setColor(Color.YELLOW, 1, true);
+                continue;
+            }
+            Terrain t = n.getTerrain();
+            if (t != null) {
+                n.setColor(t.getColor());
+                n.setDrawMode(t.getDrawMode());
+            } else {
+                n.setColor(Color.rgb(180, 220, 255));
+                n.setDrawMode(DrawMode.LINE);
+            }
+            int overlapCountOrDef = uiUpdate.overlapCount.getOrDefault(n, 0);
+            Color overlapColor = ColorRules.overlapColor(overlapCountOrDef);
+            if (overlapColor != null) {
+                n.setColor(overlapColor, 0.90, true);
+            }
+
+            int intersectionCountOrDef = uiUpdate.intersectionCount.getOrDefault(n, 0);
+            Color intersectionColor = ColorRules.intersectionColor(intersectionCountOrDef);
+            if (intersectionColor != null) {
+                n.setColor(intersectionColor, 0.95, true);
+            }
+        }
+        for (GridAgent gridAgent : uiUpdate.gridAgents) {
+            if (gridAgent == null || gridAgent.pos == null) continue;
+            Node3D p = gridAgent.pos;
+            if (p.isObstacle() || p.isGoal() || p.isStart()) continue;
+            p.setColor(gridAgent.baseColor, 1.0, true);
+        }
+    }
+
+    private void updateScoreboard(UiUpdate uiUpdate) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Scoreboard (arrival rank)\n");
+        if (uiUpdate.arrivalRank.isEmpty()) {
+            sb.append("(no arrivals yet)\n");
+        } else {
+            for (Map.Entry<Integer, Integer> e : uiUpdate.arrivalRank.entrySet()) {
+                int agentId = e.getKey();
+                int rank = e.getValue();
+                GridAgent a = uiUpdate.gridAgents.stream().filter(x -> x.id == agentId).findFirst().orElse(null);
+
+                sb.append("#").append(rank).append("  Agent ").append(agentId);
+                if (a != null) sb.append(" | steps=").append(a.steps).append(" replans=").append(a.replans);
+                sb.append("\n");
+            }
+        }
+        scoreboardText.setText(sb.toString());
+    }
 
     public static void main(String[] args) {
         launch();
